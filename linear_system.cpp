@@ -60,3 +60,22 @@ Vector multiply(const Matrix& A, const Vector& x) {
     }
     return result;
 }
+
+double averageError(const Vector& r) {
+    if (r.empty()) {
+        return 0.0;
+    }
+    return manhattanNorm(r) / static_cast<double>(r.size());
+}
+
+Vector errorVector(const Vector& exact, const Vector& computed) {
+    if (exact.size() != computed.size()) {
+        throw invalid_argument("Vector dimensions must match");
+    }
+
+    Vector e(exact.size());
+    for (size_t i = 0; i < exact.size(); ++i) {
+        e[i] = exact[i] - computed[i];
+    }
+    return e;
+}

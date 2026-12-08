@@ -20,3 +20,11 @@ double Matrix::operator()(size_t row, size_t col) const {
     assert(row < size_ && col < size_);
     return elements_[row * size_ + col];
 }
+
+double* Matrix::data() {
+    return elements_.data();
+}
+
+const double* Matrix::data() const {
+    return elements_.data();
+}

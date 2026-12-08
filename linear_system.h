@@ -26,8 +26,13 @@ struct LinearSystem {
 
 optional<LinearSystem> readFromConsole();
 optional<LinearSystem> readFromFile(const string& path);
-LinearSystem generateRandom(size_t size);     // симметричная с диагональным преобладанием, x_i = (-1)^i, b = A·x
-LinearSystem generateByFormula(size_t size);  // a_ij = 1 / (1 + i + j), b_i = Σ a_ij · (-1)^j
+
+// Симметричная матрица с диагональным преобладанием, x_i = (-1)^i, b = A·x.
+// seed задаёт генератор: одинаковый seed — одинаковая матрица (нужно для автотестов).
+LinearSystem generateRandom(size_t size, unsigned seed);
+
+// a_ij = 1 / (1 + i + j) (матрица Гильберта), x_j = (-1)^j, b = A·x.
+LinearSystem generateByFormula(size_t size);
 
 bool isSymmetric(const Matrix& A, double tolerance = 1e-12);
 
@@ -47,3 +52,6 @@ Vector residual(const Matrix& A, const Vector& x, const Vector& b);  // r = Ax �
 double euclideanNorm(const Vector& vec);
 double manhattanNorm(const Vector& vec);
 double chebyshevNorm(const Vector& vec);
+
+double averageError(const Vector& r);                              // E_avg = ‖r‖₁ / n
+Vector errorVector(const Vector& exact, const Vector& computed);  // e = x_exact − x_computed
