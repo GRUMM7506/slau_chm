@@ -45,3 +45,37 @@ Vector residual(const Matrix& A, const Vector& x, const Vector& b) {
     }
     return r;
 }
+
+Vector multiply(const Matrix& A, const Vector& x) {
+    const size_t n = A.size();
+    if (x.size() != n) {
+        throw invalid_argument("Matrix and vector dimensions must match");
+    }
+
+    Vector result(n, 0.0);
+    for (size_t i = 0; i < n; ++i) {
+        for (size_t j = 0; j < n; ++j) {
+            result[i] += A(i, j) * x[j];
+        }
+    }
+    return result;
+}
+
+double averageError(const Vector& r) {
+    if (r.empty()) {
+        return 0.0;
+    }
+    return manhattanNorm(r) / static_cast<double>(r.size());
+}
+
+Vector errorVector(const Vector& exact, const Vector& computed) {
+    if (exact.size() != computed.size()) {
+        throw invalid_argument("Vector dimensions must match");
+    }
+
+    Vector e(exact.size());
+    for (size_t i = 0; i < exact.size(); ++i) {
+        e[i] = exact[i] - computed[i];
+    }
+    return e;
+}
