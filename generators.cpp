@@ -16,13 +16,11 @@ Vector alternatingSolution(size_t size) {
     return x;
 }
 
-LinearSystem withKnownSolution(Matrix A) {
-    LinearSystem system;
-    const Vector x = alternatingSolution(A.size());
-    system.b = multiply(A, x);
-    system.A = move(A);
+// Дописывает к системе известное решение x_i = (-1)^i и правую часть b = A·x.
+void setKnownSolution(LinearSystem& system) {
+    const Vector x = alternatingSolution(system.A.size());
+    system.b = multiply(system.A, x);
     system.exactSolution = x;
-    return system;
 }
 
 }  // namespace
@@ -31,7 +29,9 @@ LinearSystem generateRandom(size_t size, unsigned seed) {
     mt19937 generator(seed);
     uniform_real_distribution<double> distribution(-1.0, 1.0);
 
-    Matrix A(size);
+    LinearSystem system;
+    system.A = Matrix(size);
+    Matrix& A = system.A;
     for (size_t i = 0; i < size; ++i) {
         for (size_t j = i + 1; j < size; ++j) {
             const double value = distribution(generator);
@@ -52,15 +52,18 @@ LinearSystem generateRandom(size_t size, unsigned seed) {
         A(i, i) = radius + 1.0;
     }
 
-    return withKnownSolution(move(A));
+    setKnownSolution(system);
+    return system;
 }
 
 LinearSystem generateByFormula(size_t size) {
-    Matrix A(size);
+    LinearSystem system;
+    system.A = Matrix(size);
     for (size_t i = 0; i < size; ++i) {
         for (size_t j = 0; j < size; ++j) {
-            A(i, j) = 1.0 / static_cast<double>(1 + i + j);
+            system.A(i, j) = 1.0 / static_cast<double>(1 + i + j);
         }
     }
-    return withKnownSolution(move(A));
+    setKnownSolution(system);
+    return system;
 }
