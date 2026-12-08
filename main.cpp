@@ -1,3 +1,10 @@
+#ifdef _WIN32
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>  // SetConsoleOutputCP: кириллица в консоли Windows
+#endif
+
+#include <cstdlib>
 #include <iostream>
 #include <limits>
 #include <optional>
@@ -6,6 +13,7 @@
 
 #include "iteration.h"
 #include "linear_system.h"
+#include "research.h"
 #include "tau_study.h"
 
 using namespace std;
@@ -24,6 +32,9 @@ optional<long long> readNumber(const string& prompt) {
     cout << prompt;
     long long value = 0;
     if (!(cin >> value)) {
+        if (cin.eof()) {
+            exit(0);  // ввод закончился (например, команды пришли через pipe)
+        }
         clearInput();
         return nullopt;
     }
@@ -47,6 +58,8 @@ void printMenu() {
          << "4. Матрица Гильберта (по формуле)\n"
          << "5. Задание 2: зависимость от τ (случайная матрица)\n"
          << "6. Задание 2: зависимость от обусловленности\n"
+         << "7. Задание 3: автотесты\n"
+         << "8. Сравнение указателей и индексации\n"
          << "0. Выход\n";
 }
 
@@ -91,19 +104,27 @@ void printReport(const LinearSystem& system, const IterationResult& result) {
 void solveAndReport(const LinearSystem& system) {
     printSystem(system);
 
-    const optional<IterationResult> result = solveOptimal(system.A, system.b, kEps, kMaxIter);
+    optional<IterationResult> result;
+    const double seconds = measureSeconds([&] {
+        result = solveOptimal(system.A, system.b, kEps, kMaxIter);
+    });
 
     if (!result) {
         cout << "Матрица не симметрична или не положительно определена — метод неприменим.\n";
         return;
     }
     printReport(system, *result);
-    // TODO(Тигран): замер времени решения (measureSeconds из research.h)
+    cout << "\nВремя решения: " << seconds << " с\n";
 }
 
 }  // namespace
 
 int main() {
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+#endif
+
     while (true) {
         printMenu();
         const optional<long long> choice = readNumber("Выбор: ");
@@ -149,7 +170,14 @@ int main() {
             case 6:
                 studyConditioning(kEps, kMaxIter);
                 break;
-            // TODO(Тигран): 7 — автотесты (задание 3), 8 — сравнение указателей и индексации
+            case 7:
+                runAutoTests(kEps, kMaxIter);
+                break;
+            case 8:
+                if (const auto n = readSize()) {
+                    comparePointerAndIndex(*n, 200);
+                }
+                break;
             default:
                 cout << "Нет такого пункта.\n";
         }
