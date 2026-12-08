@@ -45,3 +45,18 @@ Vector residual(const Matrix& A, const Vector& x, const Vector& b) {
     }
     return r;
 }
+
+Vector multiply(const Matrix& A, const Vector& x) {
+    const size_t n = A.size();
+    if (x.size() != n) {
+        throw invalid_argument("Matrix and vector dimensions must match");
+    }
+
+    Vector result(n, 0.0);
+    for (size_t i = 0; i < n; ++i) {
+        for (size_t j = 0; j < n; ++j) {
+            result[i] += A(i, j) * x[j];
+        }
+    }
+    return result;
+}
