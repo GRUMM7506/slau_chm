@@ -36,6 +36,10 @@ bool isSymmetric(const Matrix& A, double tolerance = 1e-12);
 void printSystem(const LinearSystem& system);  // при больших n — только часть матрицы
 void printVector(const Vector& vec);
 
+// ---------- Операции ----------
+
+Vector multiply(const Matrix& A, const Vector& x);  // A·x
+
 // ---------- Оценка результата ----------
 
 Vector residual(const Matrix& A, const Vector& x, const Vector& b);  // r = Ax − b
