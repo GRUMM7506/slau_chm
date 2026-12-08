@@ -1,0 +1,47 @@
+#include "linear_system.h"
+
+#include <algorithm>
+#include <cmath>
+#include <stdexcept>
+
+using namespace std;
+
+double euclideanNorm(const Vector& vec) {
+    double sum = 0.0;
+    for (double value : vec) {
+        sum += value * value;
+    }
+    return sqrt(sum);
+}
+
+double manhattanNorm(const Vector& vec) {
+    double sum = 0.0;
+    for (double value : vec) {
+        sum += abs(value);
+    }
+    return sum;
+}
+
+double chebyshevNorm(const Vector& vec) {
+    double maximum = 0.0;
+    for (double value : vec) {
+        maximum = max(maximum, abs(value));
+    }
+    return maximum;
+}
+
+Vector residual(const Matrix& A, const Vector& x, const Vector& b) {
+    const size_t n = A.size();
+    if (x.size() != n || b.size() != n) {
+        throw invalid_argument("Matrix and vector dimensions must match");
+    }
+
+    Vector r(n, 0.0);
+    for (size_t i = 0; i < n; ++i) {
+        for (size_t j = 0; j < n; ++j) {
+            r[i] += A(i, j) * x[j];
+        }
+        r[i] -= b[i];
+    }
+    return r;
+}
